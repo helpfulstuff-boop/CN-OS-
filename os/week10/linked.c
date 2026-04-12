@@ -8,11 +8,7 @@ struct node {
 
 int main() {
     int n, size, i, j;
-    int free_blocks[100];
-
-    // Initialize all blocks as free
-    for (i = 0; i < 100; i++)
-        free_blocks[i] = 0;
+    int free_blocks[100] = {0};  
 
     printf("Enter number of files: ");
     scanf("%d", &n);
@@ -21,20 +17,22 @@ int main() {
         printf("Enter size of file %d: ", i + 1);
         scanf("%d", &size);
 
-        struct node *head = NULL, *temp = NULL, *newnode;
+        struct node *head = NULL, *tail = NULL;
         int count = 0;
 
         for (j = 0; j < 100 && count < size; j++) {
             if (free_blocks[j] == 0) {
-                newnode = (struct node*)malloc(sizeof(struct node));
+
+                struct node *newnode = (struct node*)malloc(sizeof(struct node));
                 newnode->block = j;
                 newnode->next = NULL;
 
-                if (head == NULL)
-                    head = temp = newnode;
-                else {
-                    temp->next = newnode;
-                    temp = newnode;
+                if (head == NULL) {
+                    head = newnode;
+                    tail = newnode;
+                } else {
+                    tail->next = newnode;
+                    tail = newnode;
                 }
 
                 free_blocks[j] = 1;
@@ -47,8 +45,8 @@ int main() {
             continue;
         }
 
-        printf("File %d allocated blocks: ", i + 1);
-        temp = head;
+        printf("File %d blocks: ", i + 1);
+        struct node *temp = head;
         while (temp != NULL) {
             printf("%d ", temp->block);
             temp = temp->next;
